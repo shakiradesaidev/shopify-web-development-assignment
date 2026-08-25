@@ -1,0 +1,249 @@
+<section
+  id="AssignmentDisplayText-{{ section.id }}"
+  class="assignment-display-text"
+>
+  <div class="assignment-display-text__media" aria-hidden="true">
+    {% if section.settings.video != blank %}
+      {{
+        section.settings.video
+        | video_tag:
+          class: 'assignment-display-text__video',
+          autoplay: true,
+          loop: true,
+          muted: true,
+          playsinline: true,
+          controls: false
+      }}
+    {% elsif section.settings.image != blank %}
+      {{
+        section.settings.image
+        | image_url: width: 2400
+        | image_tag:
+          class: 'assignment-display-text__image',
+          widths: '750, 1100, 1440, 1800, 2200, 2400',
+          sizes: '100vw',
+          loading: 'lazy',
+          alt: ''
+      }}
+    {% endif %}
+  </div>
+
+  <div class="assignment-display-text__content">
+    <h2 class="assignment-display-text__heading">
+      {{ section.settings.text | escape }}
+    </h2>
+
+    <div class="assignment-display-text__fallback" aria-hidden="true">
+      {{ section.settings.text | escape }}
+    </div>
+  </div>
+</section>
+
+<style>
+  #AssignmentDisplayText-{{ section.id }} {
+    position: relative;
+    width: 100%;
+    min-height: 264px;
+    overflow: hidden;
+    background: #ffffff;
+  }
+
+  #AssignmentDisplayText-{{ section.id }}
+  .assignment-display-text__media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  #AssignmentDisplayText-{{ section.id }}
+  .assignment-display-text__image,
+
+  #AssignmentDisplayText-{{ section.id }}
+  .assignment-display-text__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  #AssignmentDisplayText-{{ section.id }}
+  .assignment-display-text__content {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 264px;
+
+    background: #ffffff;
+  }
+
+  /*
+   * REAL HTML TEXT
+   *
+   * The image/video underneath is revealed through
+   * the actual text glyphs using background clipping.
+   */
+  #AssignmentDisplayText-{{ section.id }}
+  .assignment-display-text__heading {
+    width: 100%;
+    margin: 0;
+    padding: 0 20px;
+
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+
+    font-family: var(--font-heading-family);
+    font-size: clamp(90px, 13vw, 190px);
+    font-weight: 400;
+    font-style: normal;
+    line-height: .8;
+    letter-spacing: -.06em;
+    text-align: center;
+    white-space: nowrap;
+
+    background-image:
+      var(--assignment-display-fill);
+
+    background-size: cover;
+    background-position: center;
+
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+
+  /*
+   * The text needs the same media as the background.
+   * We use the selected image as the text fill.
+   */
+  {% if section.settings.image != blank %}
+    #AssignmentDisplayText-{{ section.id }}
+    .assignment-display-text__heading {
+      --assignment-display-fill:
+        url('{{ section.settings.image | image_url: width: 2400 }}');
+    }
+  {% endif %}
+
+  /*
+   * Video cannot be directly used as a CSS background.
+   * For video, the media remains visible behind the
+   * transparent text and the fallback is used where
+   * CSS text clipping isn't available.
+   */
+  #AssignmentDisplayText-{{ section.id }}
+  .assignment-display-text__fallback {
+    display: none;
+
+    position: absolute;
+    inset: 0;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    color: #111111;
+
+    font-family: var(--font-heading-family);
+    font-size: clamp(72px, 12vw, 180px);
+    font-weight: 400;
+    line-height: .8;
+    letter-spacing: -.06em;
+    text-align: center;
+  }
+
+  /*
+   * If there is no image, use the video-visible version.
+   */
+  {% if section.settings.video != blank and section.settings.image == blank %}
+    #AssignmentDisplayText-{{ section.id }}
+    .assignment-display-text__heading {
+      background-image: none;
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
+    }
+  {% endif %}
+
+  /*
+   * Browser fallback.
+   */
+  @supports not (
+    (background-clip: text) or
+    (-webkit-background-clip: text)
+  ) {
+    #AssignmentDisplayText-{{ section.id }}
+    .assignment-display-text__heading {
+      display: none;
+    }
+
+    #AssignmentDisplayText-{{ section.id }}
+    .assignment-display-text__fallback {
+      display: flex;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #AssignmentDisplayText-{{ section.id }} {
+      min-height: 180px;
+    }
+
+    #AssignmentDisplayText-{{ section.id }}
+    .assignment-display-text__content {
+      min-height: 180px;
+    }
+
+    #AssignmentDisplayText-{{ section.id }}
+    .assignment-display-text__heading {
+      padding: 0 10px;
+      font-size: clamp(58px, 17vw, 110px);
+      letter-spacing: -.05em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #AssignmentDisplayText-{{ section.id }}
+    .assignment-display-text__video {
+      display: none;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Assignment display text",
+  "tag": "section",
+  "class": "section-assignment-display-text",
+
+  "settings": [
+    {
+      "type": "text",
+      "id": "text",
+      "label": "Display text",
+      "default": "Best sellers"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Fill image",
+      "info": "The selected image appears inside the text."
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Fill video",
+      "info": "Optional. Use a video when the design calls for motion."
+    }
+  ],
+
+  "presets": [
+    {
+      "name": "Assignment display text"
+    }
+  ]
+}
+{% endschema %}

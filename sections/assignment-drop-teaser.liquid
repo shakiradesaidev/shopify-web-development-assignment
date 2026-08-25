@@ -1,0 +1,1068 @@
+{% liquid
+  assign target_date = section.settings.target_date
+  assign newsletter_form_id = 'AssignmentNewsletter-' | append: section.id
+%}
+
+<section
+  id="AssignmentDropTeaser-{{ section.id }}"
+  class="assignment-drop-teaser"
+  data-target="{{ target_date }}"
+>
+
+  <!-- =========================================
+       LEFT — NEW DROP / COUNTDOWN
+  ========================================== -->
+
+  <div class="assignment-drop-teaser__countdown">
+
+    <div class="assignment-drop-teaser__countdown-inner">
+
+      {% if section.settings.eyebrow != blank %}
+        <p class="assignment-drop-teaser__eyebrow">
+          {{ section.settings.eyebrow | escape }}
+        </p>
+      {% endif %}
+
+      {% if section.settings.heading != blank %}
+        <h2 class="assignment-drop-teaser__heading">
+          {{ section.settings.heading | escape }}
+        </h2>
+      {% endif %}
+
+      <div
+        class="assignment-drop-teaser__timer"
+        data-countdown
+        aria-label="Countdown"
+      >
+
+        <!-- DAYS -->
+        <div class="assignment-drop-teaser__unit">
+          <div
+            class="assignment-drop-teaser__digits"
+            data-days
+          >
+            <span>0</span>
+            <span>0</span>
+          </div>
+
+          <span class="assignment-drop-teaser__label">
+            Days
+          </span>
+        </div>
+
+        <!-- HOURS -->
+        <div class="assignment-drop-teaser__unit">
+          <div
+            class="assignment-drop-teaser__digits"
+            data-hours
+          >
+            <span>0</span>
+            <span>0</span>
+          </div>
+
+          <span class="assignment-drop-teaser__label">
+            Hours
+          </span>
+        </div>
+
+        <!-- MINUTES -->
+        <div class="assignment-drop-teaser__unit">
+          <div
+            class="assignment-drop-teaser__digits"
+            data-minutes
+          >
+            <span>0</span>
+            <span>0</span>
+          </div>
+
+          <span class="assignment-drop-teaser__label">
+            Minutes
+          </span>
+        </div>
+
+        <!-- SECONDS -->
+        <div class="assignment-drop-teaser__unit">
+          <div
+            class="assignment-drop-teaser__digits"
+            data-seconds
+          >
+            <span>0</span>
+            <span>0</span>
+          </div>
+
+          <span class="assignment-drop-teaser__label">
+            Seconds
+          </span>
+        </div>
+
+      </div>
+
+      <p
+        class="assignment-drop-teaser__expired"
+        data-expired
+        hidden
+      >
+        {{ section.settings.expired_message | escape }}
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <!-- =========================================
+       RIGHT — SNEAK PEEK / NOTIFICATION
+  ========================================== -->
+
+  <div class="assignment-drop-teaser__notification">
+
+    <div
+      class="assignment-drop-teaser__card"
+
+      {% if section.settings.image != blank %}
+        style="
+          --assignment-notification-image:
+          url('{{ section.settings.image | image_url: width: 1600 }}');
+        "
+      {% endif %}
+    >
+
+      <!-- IMAGE / SNEAK PEEK AREA -->
+
+      <div class="assignment-drop-teaser__visual">
+
+        {% if section.settings.caption != blank %}
+          <div class="assignment-drop-teaser__caption">
+            {{ section.settings.caption | escape }}
+          </div>
+        {% endif %}
+
+      </div>
+
+
+      <!-- NOTIFICATION FORM -->
+
+      <div class="assignment-drop-teaser__form">
+
+        {% if section.settings.form_heading != blank %}
+          <h3 class="assignment-drop-teaser__form-heading">
+            {{ section.settings.form_heading | escape }}
+          </h3>
+        {% endif %}
+
+        {% form 'customer', id: newsletter_form_id %}
+
+          <input
+            type="hidden"
+            name="contact[tags]"
+            value="newsletter"
+          >
+
+          <div class="assignment-drop-teaser__form-row">
+
+            <label
+              class="visually-hidden"
+              for="AssignmentEmail-{{ section.id }}"
+            >
+              Email address
+            </label>
+
+            <input
+              id="AssignmentEmail-{{ section.id }}"
+              class="assignment-drop-teaser__input"
+              type="email"
+              name="contact[email]"
+              value="{{ form.email }}"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="off"
+              placeholder="{{ section.settings.email_placeholder | escape }}"
+              required
+              {% if form.errors %}
+                aria-invalid="true"
+              {% endif %}
+            >
+
+            <button
+              type="submit"
+              class="assignment-drop-teaser__submit"
+            >
+              {{ section.settings.button_label | escape }}
+            </button>
+
+          </div>
+
+
+          {% if form.posted_successfully? %}
+            <p class="assignment-drop-teaser__message assignment-drop-teaser__message--success">
+              {{ section.settings.success_message | escape }}
+            </p>
+          {% endif %}
+
+
+          {% if form.errors %}
+            <p
+              class="assignment-drop-teaser__message assignment-drop-teaser__message--error"
+              role="alert"
+            >
+              {{ form.errors.translated_fields.email | capitalize }}
+              {{ form.errors.messages.email }}
+            </p>
+          {% endif %}
+
+        {% endform %}
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<style>
+
+/* =========================================================
+   MAIN SECTION
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }} {
+  display: grid;
+ grid-template-columns: 1fr 1fr;
+gap: 10px;
+padding: 10px;
+
+}
+
+
+/* =========================================================
+   LEFT COUNTDOWN PANEL
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__countdown {
+
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 680px;
+
+  padding: 60px;
+
+  overflow: hidden;
+ border-radius:4px;
+  background-color: #552100;
+
+  {% if section.settings.pattern != blank %}
+    background-image:
+      url('{{ section.settings.pattern | image_url: width: 2400 }}');
+
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+  {% endif %}
+}
+
+
+/* COUNTDOWN CONTENT */
+.countdown {
+  border: 1px solid rgba(0,0,0,.08);
+  background-image: url(...);
+  background-size: cover;
+  background-position: center;
+}
+
+.notification {
+  border: 1px solid rgba(0,0,0,.08);
+  background: #f5f0ea;
+}
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__countdown-inner {
+
+  width: 100%;
+  max-width: 680px;
+
+  text-align: center;
+}
+
+
+/* EYEBROW */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__eyebrow {
+
+  margin: 0 0 18px;
+
+  color: #ffffff;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1;
+
+  letter-spacing: .14em;
+
+  text-transform: uppercase;
+}
+
+
+/* HEADING */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__heading {
+
+  max-width: 620px;
+
+  margin: 0 auto 44px;
+
+  color: #ffffff;
+
+  font-family:
+    Georgia,
+    'Times New Roman',
+    serif;
+
+  font-size:32px;
+  font-weight: 400;
+
+  line-height: .92;
+
+  letter-spacing: -.035em;
+}
+
+
+/* =========================================================
+   COUNTDOWN
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__timer {
+
+  display: flex;
+
+  align-items: flex-start;
+  justify-content: center;
+
+  gap: 10px;
+}
+
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__unit {
+
+  display: flex;
+
+  flex-direction: column;
+  align-items: center;
+}
+
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__digits {
+
+  display: flex;
+
+  gap: 4px;
+}
+
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__digits span {
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 43px;
+  height: 58px;
+
+  border-radius: 2px;
+
+  background: #f5f0e8;
+
+  color: #171717;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: 27px;
+  font-weight: 400;
+
+  line-height: 1;
+}
+
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__label {
+
+  margin-top: 10px;
+
+  color: #ffffff;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: 8px;
+  font-weight: 500;
+
+  line-height: 1;
+
+  letter-spacing: .06em;
+
+  text-transform: uppercase;
+}
+
+
+/* EXPIRED */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__expired {
+
+  margin: 28px 0 0;
+
+  color: #ffffff;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   RIGHT OUTER AREA
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__notification {
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+      min-height: auto;
+    padding: 30px;
+    background: #FFFBF8;
+    border: 1px solid #D9D9D9;
+    border-radius: 5px;
+}
+
+
+/* =========================================================
+   CARD
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__card {
+
+  --assignment-image-height: 390px;
+
+  position: relative;
+
+  width: 100%;
+  max-width: 642px;
+
+  overflow: hidden;
+
+  background-color: #ffffff;
+}
+
+
+/* =========================================================
+   IMAGE AREA
+
+   IMPORTANT:
+   The card itself uses the image as its background.
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__visual {
+
+  position: relative;
+
+  width: 100%;
+
+  height: var(--assignment-image-height);
+
+  background-image:
+    var(--assignment-notification-image);
+
+  background-repeat: no-repeat;
+
+  background-position: center;
+
+  background-size: cover;
+}
+
+
+/* =========================================================
+   SNEAK PEEK TEXT
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__caption {
+
+  position: absolute;
+
+  left: 28px;
+  bottom: 18px;
+
+  z-index: 2;
+
+  color: #ffffff;
+
+  font-family:
+    Georgia,
+    'Times New Roman',
+    serif;
+
+  font-size: clamp(
+    40px,
+    3.5vw,
+    58px
+  );
+
+  font-weight: 400;
+
+  line-height: .88;
+
+  letter-spacing: -.045em;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   WHITE FORM AREA
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__form {
+
+  padding: 34px 28px 26px;
+
+  background: #ffffff;
+}
+
+
+/* FORM HEADING */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__form-heading {
+
+  margin: 0 0 26px;
+
+  color: #421802;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1;
+
+  text-transform: uppercase;
+}
+
+
+/* FORM ROW */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__form-row {
+
+  display: flex;
+
+  align-items: center;
+
+  width: 100%;
+
+  border-bottom: 1px solid #111111;
+}
+
+
+/* INPUT */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__input {
+
+  flex: 1;
+
+  min-width: 0;
+
+  width: 100%;
+
+  height: 38px;
+
+  padding: 0;
+
+  border: 0;
+  outline: none;
+
+  background: transparent;
+
+  color: #421802;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: 10px;
+}
+
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__input::placeholder {
+
+  color: #8a8a8a;
+}
+
+
+/* BUTTON */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__submit {
+
+  flex: 0 0 auto;
+
+  height: 38px;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: #421802;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  letter-spacing: .03em;
+
+  text-transform: uppercase;
+
+  cursor: pointer;
+}
+
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__submit:hover {
+
+  opacity: .6;
+}
+
+
+/* =========================================================
+   FORM MESSAGES
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__message {
+
+  margin: 10px 0 0;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: 11px;
+}
+
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__message--success {
+
+  color: #146c43;
+}
+
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__message--error {
+
+  color: #b42318;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media screen and (max-width: 749px) {
+
+  #AssignmentDropTeaser-{{ section.id }} {
+
+    grid-template-columns: 1fr;
+  }
+
+
+  #AssignmentDropTeaser-{{ section.id }}
+  .assignment-drop-teaser__countdown {
+
+    min-height: 520px;
+
+    padding: 40px 20px;
+  }
+
+
+  #AssignmentDropTeaser-{{ section.id }}
+  .assignment-drop-teaser__heading {
+
+    margin-bottom: 35px;
+
+    font-size: 48px;
+  }
+
+
+  #AssignmentDropTeaser-{{ section.id }}
+  .assignment-drop-teaser__timer {
+
+    gap: 5px;
+  }
+
+
+  #AssignmentDropTeaser-{{ section.id }}
+  .assignment-drop-teaser__digits span {
+
+    width: 34px;
+    height: 48px;
+
+    font-size: 22px;
+  }
+
+
+  #AssignmentDropTeaser-{{ section.id }}
+  .assignment-drop-teaser__notification {
+
+    min-height: auto;
+
+    padding: 20px;
+  }
+
+
+  #AssignmentDropTeaser-{{ section.id }}
+  .assignment-drop-teaser__card {
+
+    --assignment-image-height: 270px;
+
+    max-width: none;
+  }
+
+
+  #AssignmentDropTeaser-{{ section.id }}
+  .assignment-drop-teaser__caption {
+
+    left: 20px;
+    bottom: 14px;
+
+    font-size: 38px;
+  }
+
+
+  #AssignmentDropTeaser-{{ section.id }}
+  .assignment-drop-teaser__form {
+
+    padding: 28px 20px 22px;
+  }
+
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+#AssignmentDropTeaser-{{ section.id }}
+.assignment-drop-teaser__input:focus-visible {
+
+  outline: 2px solid #111111;
+
+  outline-offset: 2px;
+}
+
+</style>
+
+
+<script>
+(() => {
+
+  const section = document.getElementById(
+    'AssignmentDropTeaser-{{ section.id }}'
+  );
+
+  if (!section || section.dataset.initialized === 'true') {
+    return;
+  }
+
+  section.dataset.initialized = 'true';
+
+
+  const target = section.dataset.target;
+
+  const targetDate = target
+    ? new Date(target).getTime()
+    : NaN;
+
+
+  const timer = section.querySelector('[data-countdown]');
+
+  const expiredMessage =
+    section.querySelector('[data-expired]');
+
+
+  if (!timer || Number.isNaN(targetDate)) {
+    return;
+  }
+
+
+  const units = {
+
+    days:
+      timer.querySelector('[data-days]'),
+
+    hours:
+      timer.querySelector('[data-hours]'),
+
+    minutes:
+      timer.querySelector('[data-minutes]'),
+
+    seconds:
+      timer.querySelector('[data-seconds]')
+  };
+
+
+  const pad = (value) => {
+
+    return String(value).padStart(2, '0');
+
+  };
+
+
+  const updateDigits = (element, value) => {
+
+    if (!element) {
+      return;
+    }
+
+    const padded = pad(value);
+
+    element.children[0].textContent =
+      padded[0];
+
+    element.children[1].textContent =
+      padded[1];
+  };
+
+
+  let interval;
+
+
+  const update = () => {
+
+    const remaining =
+      Math.max(
+        0,
+        targetDate - Date.now()
+      );
+
+
+    if (remaining === 0) {
+
+      updateDigits(units.days, 0);
+      updateDigits(units.hours, 0);
+      updateDigits(units.minutes, 0);
+      updateDigits(units.seconds, 0);
+
+
+      if (expiredMessage) {
+        expiredMessage.hidden = false;
+      }
+
+
+      if (interval) {
+        clearInterval(interval);
+      }
+
+      return;
+    }
+
+
+    const totalSeconds =
+      Math.floor(remaining / 1000);
+
+
+    const days =
+      Math.floor(
+        totalSeconds / 86400
+      );
+
+
+    const hours =
+      Math.floor(
+        (totalSeconds % 86400) / 3600
+      );
+
+
+    const minutes =
+      Math.floor(
+        (totalSeconds % 3600) / 60
+      );
+
+
+    const seconds =
+      totalSeconds % 60;
+
+
+    updateDigits(
+      units.days,
+      days
+    );
+
+    updateDigits(
+      units.hours,
+      hours
+    );
+
+    updateDigits(
+      units.minutes,
+      minutes
+    );
+
+    updateDigits(
+      units.seconds,
+      seconds
+    );
+
+  };
+
+
+  update();
+
+
+  interval = setInterval(
+    update,
+    1000
+  );
+
+})();
+</script>
+
+
+{% schema %}
+{
+  "name": "Assignment drop teaser",
+  "tag": "section",
+  "class": "section-assignment-drop-teaser",
+
+  "settings": [
+
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "New drop"
+    },
+
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "New drop coming soon"
+    },
+
+    {
+      "type": "image_picker",
+      "id": "pattern",
+      "label": "Countdown background"
+    },
+
+    {
+      "type": "text",
+      "id": "target_date",
+      "label": "Countdown target",
+      "info": "Use ISO format, for example 2026-09-01T12:00:00-04:00."
+    },
+
+    {
+      "type": "text",
+      "id": "expired_message",
+      "label": "Countdown complete message",
+      "default": "The drop is live."
+    },
+
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Sneak peek image"
+    },
+
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Image caption",
+      "default": "Sneak peak..."
+    },
+
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Form heading",
+      "default": "Get notified"
+    },
+
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email placeholder",
+      "default": " user@gmail.com"
+    },
+
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Notify me"
+    },
+
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success message",
+      "default": "You're on the list."
+    }
+
+  ],
+
+  "presets": [
+    {
+      "name": "Assignment drop teaser"
+    }
+  ]
+}
+{% endschema %}

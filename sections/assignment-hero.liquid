@@ -1,0 +1,580 @@
+<assignment-hero
+  id="AssignmentHero-{{ section.id }}"
+  class="assignment-hero"
+  data-section-id="{{ section.id }}"
+  {% if section.blocks.size > 1 %}
+    data-slide-count="{{ section.blocks.size }}"
+  {% endif %}
+>
+  <div class="assignment-hero__slider">
+    {% for block in section.blocks %}
+      {% liquid
+        assign hero_image = block.settings.background_image
+        assign hero_collection = block.settings.button_collection
+      %}
+
+      <article
+        class="assignment-hero__slide{% if forloop.first %} is-active{% endif %}"
+        data-slide="{{ forloop.index0 }}"
+        {{ block.shopify_attributes }}
+        aria-hidden="{% unless forloop.first %}true{% else %}false{% endunless %}"
+      >
+        <div class="assignment-hero__media">
+          {% if hero_image != blank %}
+            {{
+              hero_image
+              | image_url: width: 2400
+              | image_tag:
+                class: 'assignment-hero__image',
+                widths: '750, 1100, 1500, 1800, 2200, 2400',
+                sizes: '100vw',
+                loading: 'eager',
+                fetchpriority: 'high',
+                alt: hero_image.alt | default: block.settings.headline
+            }}
+          {% else %}
+            {{
+              'lifestyle-1'
+              | placeholder_svg_tag: 'assignment-hero__image assignment-hero__placeholder'
+            }}
+          {% endif %}
+        </div>
+
+        <div class="assignment-hero__overlay">
+          <div class="assignment-hero__content">
+            {% if block.settings.headline_image != blank %}
+              {{
+                block.settings.headline_image
+                | image_url: width: 1200
+                | image_tag:
+                  class: 'assignment-hero__headline-image',
+                  widths: '400, 600, 800, 1000, 1200',
+                  sizes: '(min-width: 750px) 55vw, 82vw',
+                  loading: 'eager',
+                  alt: block.settings.headline | escape
+              }}
+            {% elsif block.settings.headline != blank %}
+              <h2 class="assignment-hero__headline">
+                {{ block.settings.headline | escape }}
+              </h2>
+            {% endif %}
+
+            {% if block.settings.button_label != blank and hero_collection != blank %}
+              <a
+                class="assignment-hero__button"
+                href="{{ hero_collection.url }}"
+              >
+                {{ block.settings.button_label | escape }}
+              </a>
+            {% elsif block.settings.button_label != blank %}
+              <span class="assignment-hero__button assignment-hero__button--disabled">
+                {{ block.settings.button_label | escape }}
+              </span>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if section.settings.show_reviews %}
+    <a
+      class="assignment-hero__reviews"
+      href="{{ section.settings.reviews_link | default: '#' }}"
+      {% if section.settings.reviews_link == blank %}
+        aria-label="Reviews"
+      {% endif %}
+    >
+      <span>Reviews</span>
+    </a>
+  {% endif %}
+
+  {% if section.blocks.size > 1 %}
+    <div class="assignment-hero__controls" aria-label="Hero slider controls">
+      <button
+        type="button"
+        class="assignment-hero__arrow assignment-hero__arrow--prev"
+        aria-label="Previous slide"
+      >
+        <span aria-hidden="true">←</span>
+      </button>
+
+      <div class="assignment-hero__dots" role="tablist" aria-label="Hero slides">
+        {% for block in section.blocks %}
+          <button
+            type="button"
+            class="assignment-hero__dot{% if forloop.first %} is-active{% endif %}"
+            data-slide-target="{{ forloop.index0 }}"
+            role="tab"
+            aria-label="Go to slide {{ forloop.index }}"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+          ></button>
+        {% endfor %}
+      </div>
+
+      <button
+        type="button"
+        class="assignment-hero__arrow assignment-hero__arrow--next"
+        aria-label="Next slide"
+      >
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+  {% endif %}
+</assignment-hero>
+
+<style>
+  #AssignmentHero-{{ section.id }} {
+    --assignment-hero-height: 810px;
+
+    position: relative;
+    display: block;
+    width: 100%;
+    height: min(var(--assignment-hero-height), 100vh);
+    min-height: 560px;
+    overflow: hidden;
+    background: #e8e8e8;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__slider,
+  #AssignmentHero-{{ section.id }} .assignment-hero__slide,
+  #AssignmentHero-{{ section.id }} .assignment-hero__media,
+  #AssignmentHero-{{ section.id }} .assignment-hero__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__slide {
+    visibility: hidden;
+    opacity: 0;
+    z-index: 0;
+    pointer-events: none;
+    transition:
+      opacity 500ms ease,
+      visibility 500ms ease;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__slide.is-active {
+    visibility: visible;
+    opacity: 1;
+    z-index: 1;
+    pointer-events: auto;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__image {
+    display: block;
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__placeholder {
+    background: #d9d9d9;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    padding: 40px 80px;
+    pointer-events: none;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    max-width: 800px;
+    text-align: center;
+    pointer-events: auto;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__headline {
+    margin: 0;
+    color: #fff;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(48px, 6vw, 88px);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__headline-image {
+    display: block;
+    width: min(55vw, 760px);
+    max-width: 100%;
+    height: auto;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 12px 24px;
+    border: 0;
+    border-radius: 2px;
+    background: #c8f8ef;
+    color: #111;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition:
+      transform 200ms ease,
+      background-color 200ms ease;
+          position: relative;
+    top: 70px;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__button:hover {
+    background: #b1eee3;
+    transform: translateY(-1px);
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__button:focus-visible,
+  #AssignmentHero-{{ section.id }} .assignment-hero__reviews:focus-visible,
+  #AssignmentHero-{{ section.id }} .assignment-hero__arrow:focus-visible,
+  #AssignmentHero-{{ section.id }} .assignment-hero__dot:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 4px;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__button--disabled {
+    cursor: default;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__reviews {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 84px;
+    padding: 0;
+    border: 0;
+    background: #f4f4f4;
+    color: #111;
+    text-decoration: none;
+    transform: translateY(-50%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__reviews span {
+    display: block;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 8px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__controls {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transform: translateX(-50%);
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__arrow {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    color: #111;
+    cursor: pointer;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__arrow span {
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    cursor: pointer;
+  }
+
+  #AssignmentHero-{{ section.id }} .assignment-hero__dot.is-active {
+    background: #fff;
+  }
+
+  @media screen and (max-width: 749px) {
+    #AssignmentHero-{{ section.id }} {
+      height: 72svh;
+      min-height: 500px;
+    }
+
+    #AssignmentHero-{{ section.id }} .assignment-hero__overlay {
+      padding: 24px 48px;
+    }
+
+    #AssignmentHero-{{ section.id }} .assignment-hero__content {
+      gap: 20px;
+    }
+
+    #AssignmentHero-{{ section.id }} .assignment-hero__headline-image {
+      width: min(82vw, 520px);
+    }
+
+    #AssignmentHero-{{ section.id }} .assignment-hero__button {
+      min-height: 40px;
+      padding: 11px 18px;
+      font-size: 10px;
+    }
+
+    #AssignmentHero-{{ section.id }} .assignment-hero__reviews {
+      width: 28px;
+      height: 72px;
+    }
+
+    #AssignmentHero-{{ section.id }} .assignment-hero__controls {
+      bottom: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #AssignmentHero-{{ section.id }} .assignment-hero__slide {
+      transition: none;
+    }
+
+    #AssignmentHero-{{ section.id }} .assignment-hero__button {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    class AssignmentHero extends HTMLElement {
+      constructor() {
+        super();
+
+        this.currentIndex = 0;
+        this.touchStartX = 0;
+        this.touchEndX = 0;
+      }
+
+      connectedCallback() {
+        this.slides = Array.from(
+          this.querySelectorAll('.assignment-hero__slide')
+        );
+
+        this.dots = Array.from(
+          this.querySelectorAll('.assignment-hero__dot')
+        );
+
+        this.previousButton = this.querySelector(
+          '.assignment-hero__arrow--prev'
+        );
+
+        this.nextButton = this.querySelector(
+          '.assignment-hero__arrow--next'
+        );
+
+        if (this.slides.length <= 1) {
+          return;
+        }
+
+        this.bindEvents();
+        this.bindTouchEvents();
+      }
+
+      bindEvents() {
+        this.previousButton?.addEventListener('click', () => {
+          this.goTo(this.currentIndex - 1);
+        });
+
+        this.nextButton?.addEventListener('click', () => {
+          this.goTo(this.currentIndex + 1);
+        });
+
+        this.dots.forEach((dot) => {
+          dot.addEventListener('click', () => {
+            const target = Number(dot.dataset.slideTarget);
+
+            this.goTo(target);
+          });
+
+          dot.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowRight') {
+              event.preventDefault();
+              this.goTo(this.currentIndex + 1);
+            }
+
+            if (event.key === 'ArrowLeft') {
+              event.preventDefault();
+              this.goTo(this.currentIndex - 1);
+            }
+          });
+        });
+
+        this.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowRight') {
+            this.goTo(this.currentIndex + 1);
+          }
+
+          if (event.key === 'ArrowLeft') {
+            this.goTo(this.currentIndex - 1);
+          }
+        });
+      }
+
+      bindTouchEvents() {
+        this.addEventListener(
+          'touchstart',
+          (event) => {
+            this.touchStartX = event.changedTouches[0].screenX;
+          },
+          { passive: true }
+        );
+
+        this.addEventListener(
+          'touchend',
+          (event) => {
+            this.touchEndX = event.changedTouches[0].screenX;
+
+            const distance = this.touchEndX - this.touchStartX;
+
+            if (Math.abs(distance) < 40) {
+              return;
+            }
+
+            if (distance < 0) {
+              this.goTo(this.currentIndex + 1);
+            } else {
+              this.goTo(this.currentIndex - 1);
+            }
+          },
+          { passive: true }
+        );
+      }
+
+      goTo(index) {
+        const total = this.slides.length;
+
+        this.currentIndex = (index + total) % total;
+
+        this.slides.forEach((slide, slideIndex) => {
+          const isActive = slideIndex === this.currentIndex;
+
+          slide.classList.toggle('is-active', isActive);
+          slide.setAttribute('aria-hidden', String(!isActive));
+        });
+
+        this.dots.forEach((dot, dotIndex) => {
+          const isActive = dotIndex === this.currentIndex;
+
+          dot.classList.toggle('is-active', isActive);
+          dot.setAttribute('aria-selected', String(isActive));
+          dot.setAttribute('tabindex', isActive ? '0' : '-1');
+        });
+      }
+    }
+
+    if (!customElements.get('assignment-hero')) {
+      customElements.define('assignment-hero', AssignmentHero);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Assignment hero",
+  "tag": "section",
+  "class": "section-assignment-hero",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_reviews",
+      "label": "Show Reviews tab",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "reviews_link",
+      "label": "Reviews link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Hero slide",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "background_image",
+          "label": "Background image"
+        },
+        {
+          "type": "image_picker",
+          "id": "headline_image",
+          "label": "Headline artwork",
+          "info": "Optional. Use artwork from the design instead of text."
+        },
+        {
+          "type": "text",
+          "id": "headline",
+          "label": "Headline",
+          "default": "Spring Break"
+        },
+        {
+          "type": "collection",
+          "id": "button_collection",
+          "label": "Button collection"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Shop the collection"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Assignment hero",
+      "blocks": [
+        {
+          "type": "slide"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
