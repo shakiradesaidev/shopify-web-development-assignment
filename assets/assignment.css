@@ -1,0 +1,13 @@
+.assignment-product-card__quick-add-icon {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.assignment-product-card__quick-add-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}

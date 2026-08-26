@@ -1,0 +1,660 @@
+<section
+  id="AssignmentProductGrid-{{ section.id }}"
+  class="assignment-product-grid"
+>
+  <div class="assignment-product-grid__inner">
+
+    {% if section.settings.heading != blank %}
+      <h2 class="assignment-product-grid__heading">
+        {{ section.settings.heading | escape }}
+      </h2>
+    {% endif %}
+
+{% if section.settings.collection != blank %}
+  <div class="assignment-product-grid__grid">
+    {% for product in section.settings.collection.products limit: section.settings.products_to_show %}
+      {% render 'assignment-product-card',
+        product: product,
+        section_id: section.id,
+        show_vendor: section.settings.show_vendor
+    %}
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="assignment-product-grid__empty">
+    Select a collection in the theme editor.
+  </p>
+{% endif %}
+  </div>
+</section>
+
+<style>
+  #AssignmentProductGrid-{{ section.id }} {
+    width: 100%;
+    background: #fff;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__inner {
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__heading {
+    margin: 0 0 32px;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 214px));
+    gap: 40px 24px;
+    align-items: start;
+        justify-content: center;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card {
+    width: 214px;
+    min-width: 0;
+    color: #111;
+    font-family: inherit;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__media-wrap {
+    position: relative;
+    width: 214px;
+    height: 278px;
+    overflow: hidden;
+    background: #f3f3f3;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__media-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__image,
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__placeholder {
+    display: grid;
+    place-items: center;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__placeholder svg {
+    width: 70%;
+    height: 70%;
+  }
+
+  /* SWATCHES */
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatches {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 4;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    min-height: 32px;
+    padding: 4px 7px;
+
+    border-radius: 18px;
+    background: rgba(255, 255, 255, .94);
+    box-shadow: 0 1px 8px rgba(0, 0, 0, .08);
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch {
+    position: relative;
+
+    display: grid;
+    width: 22px;
+    height: 22px;
+    padding: 2px;
+
+    place-items: center;
+
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot {
+    display: block;
+    width: 16px;
+    height: 16px;
+
+    border: 1px solid rgba(0, 0, 0, .15);
+    border-radius: 50%;
+
+    background: var(--swatch-color, #ccc);
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch.is-active {
+    outline: 1px solid #111;
+    outline-offset: 1px;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch--more {
+    color: #111;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  /* Common colour names */
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="black"] {
+    background: #111 !important;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="white"] {
+    background: #fff !important;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="red"] {
+    background: #a33 !important;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="blue"] {
+    background: #6d94ac !important;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="green"] {
+    background: #62735c !important;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="pink"] {
+    background: #d59bb2 !important;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="purple"] {
+    background: #967a9f !important;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="brown"] {
+    background: #765747 !important;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="beige"] {
+    background: #d7c4a8 !important;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="grey"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="gray"] {
+    background: #999 !important;
+  }
+
+  /* QUICK ADD */
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 5;
+
+    display: grid;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+
+    place-items: center;
+
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .94);
+    color: #111;
+
+    cursor: pointer;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, .08);
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add:hover {
+    background: #111;
+    color: #fff;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-icon {
+    font-size: 24px;
+    font-weight: 300;
+    line-height: 1;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(0, 0, 0, .2);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: assignment-card-spin .7s linear infinite;
+  }
+
+  @keyframes assignment-card-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* BADGES */
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 3;
+
+    padding: 5px 8px;
+
+    background: #fff;
+    color: #111;
+
+    font-size: 10px;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__badge--final-sale {
+    top: 35px;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__sold-out {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 6;
+
+    padding: 5px 8px;
+
+    background: #fff;
+    color: #111;
+
+    font-size: 10px;
+    text-transform: uppercase;
+  }
+
+  /* TEXT */
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__content {
+    padding-top: 10px;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__vendor {
+    margin-bottom: 3px;
+
+    color: #777;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__title {
+    display: -webkit-box;
+    overflow: hidden;
+
+    color: #111;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+
+    text-decoration: none;
+
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__subtitle {
+    margin-top: 5px;
+
+    overflow: hidden;
+
+    color: #666;
+    font-size: 14px;
+    line-height: 1.2;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__price {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-top: 8px;
+
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__compare-price {
+    color: #999;
+    text-decoration: line-through;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__empty {
+    margin: 0;
+  }
+
+  @media screen and (max-width: 989px) {
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__grid {
+      grid-template-columns: repeat(3, 214px);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__inner {
+      padding: 40px 20px;
+    }
+
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 30px 12px;
+    }
+
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-card,
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-card__media-wrap {
+      width: 100%;
+    }
+
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-card__media-wrap {
+      height: auto;
+      aspect-ratio: 214 / 278;
+    }
+  }
+</style>
+
+<script>
+(() => {
+  const section = document.getElementById(
+    'AssignmentProductGrid-{{ section.id }}'
+  );
+
+  if (!section || section.dataset.initialized === 'true') return;
+
+  section.dataset.initialized = 'true';
+
+  const moneyFormat = {{ shop.money_format | json }};
+
+  function updateCard(card, swatch) {
+    const image = card.querySelector('[data-product-image]');
+    const links = card.querySelectorAll('[data-product-link]');
+    const quickAdd = card.querySelector('[data-quick-add]');
+    const currentPrice = card.querySelector('[data-current-price]');
+    const comparePrice = card.querySelector('[data-compare-price]');
+
+    const variantId = swatch.dataset.variantId;
+    const variantUrl = swatch.dataset.variantUrl;
+    const variantImage = swatch.dataset.variantImage;
+    const available = swatch.dataset.variantAvailable === 'true';
+    const price = swatch.dataset.variantPrice;
+    const compare = Number(swatch.dataset.variantCompare || 0);
+
+    if (image && variantImage) {
+      image.src = variantImage;
+      image.removeAttribute('srcset');
+    }
+
+    links.forEach((link) => {
+      link.href = variantUrl || card.dataset.productUrl;
+    });
+
+    if (quickAdd) {
+      quickAdd.dataset.variantId = variantId;
+      quickAdd.disabled = !available;
+      quickAdd.setAttribute(
+        'aria-label',
+        available
+          ? `Add product to cart`
+          : `Product is sold out`
+      );
+    }
+
+    if (currentPrice) {
+      currentPrice.textContent = price;
+    }
+
+    if (comparePrice) {
+      if (compare > Number(swatch.dataset.variantPriceRaw || 0)) {
+        comparePrice.textContent = formatMoney(compare);
+        comparePrice.hidden = false;
+      } else {
+        comparePrice.textContent = '';
+        comparePrice.hidden = true;
+      }
+    }
+
+    card.querySelectorAll('[data-swatch]').forEach((item) => {
+      const active = item === swatch;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    const soldOut = card.querySelector('.assignment-product-card__sold-out');
+
+    if (soldOut) {
+      soldOut.hidden = available;
+    } else if (!available) {
+      const label = document.createElement('span');
+      label.className = 'assignment-product-card__sold-out';
+      label.textContent = 'Sold out';
+      card.querySelector('.assignment-product-card__media-wrap').appendChild(label);
+    }
+  }
+
+  function formatMoney(cents) {
+    if (window.Shopify && typeof Shopify.formatMoney === 'function') {
+      return Shopify.formatMoney(cents, moneyFormat);
+    }
+
+    return (cents / 100).toFixed(2);
+  }
+
+  async function quickAdd(button) {
+    if (button.dataset.loading === 'true') return;
+
+    const variantId = button.dataset.variantId;
+
+    if (!variantId || button.disabled) return;
+
+    button.dataset.loading = 'true';
+    button.disabled = true;
+
+    const icon = button.querySelector('.assignment-product-card__quick-add-icon');
+    const spinner = button.querySelector('.assignment-product-card__quick-add-spinner');
+
+    if (icon) icon.hidden = true;
+    if (spinner) spinner.hidden = false;
+
+    try {
+      const response = await fetch(
+        `${window.Shopify.routes.root}cart/add.js`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            items: [
+              {
+                id: Number(variantId),
+                quantity: 1
+              }
+            ],
+            sections: ['cart-drawer', 'cart-icon-bubble'],
+            sections_url: window.location.pathname
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.description || 'Unable to add item.');
+      }
+
+      updateCart(data);
+
+      button.classList.add('is-added');
+
+      window.setTimeout(() => {
+        button.classList.remove('is-added');
+      }, 700);
+
+    } catch (error) {
+      console.error('Quick add failed:', error);
+
+      button.classList.add('is-error');
+
+      window.setTimeout(() => {
+        button.classList.remove('is-error');
+      }, 1200);
+
+      alert(error.message || 'Unable to add this item. Please try again.');
+
+    } finally {
+      button.dataset.loading = 'false';
+      button.disabled = false;
+
+      if (icon) icon.hidden = false;
+      if (spinner) spinner.hidden = true;
+    }
+  }
+
+  function updateCart(data) {
+    const cartDrawer = document.querySelector('cart-drawer');
+
+    if (
+      cartDrawer &&
+      typeof cartDrawer.renderContents === 'function'
+    ) {
+      cartDrawer.renderContents(data);
+    }
+
+    if (data.sections) {
+      const cartIconSection = data.sections['cart-icon-bubble'];
+
+      if (cartIconSection) {
+        const temp = document.createElement('div');
+        temp.innerHTML = cartIconSection;
+
+        const newBubble = temp.querySelector('#cart-icon-bubble');
+        const oldBubble = document.querySelector('#cart-icon-bubble');
+
+        if (newBubble && oldBubble) {
+          oldBubble.replaceWith(newBubble);
+        }
+      }
+    }
+
+    document.dispatchEvent(
+      new CustomEvent('cart:updated', {
+        detail: data
+      })
+    );
+  }
+
+  section.addEventListener('click', (event) => {
+    const swatch = event.target.closest('[data-swatch]');
+
+    if (swatch) {
+      event.preventDefault();
+
+      const card = swatch.closest('[data-product-card]');
+
+      if (card) {
+        updateCard(card, swatch);
+      }
+
+      return;
+    }
+const moreSwatches = event.target.closest('[data-more-swatches]');
+
+if (moreSwatches) {
+  event.preventDefault();
+
+  const swatches = moreSwatches
+    .closest('[data-swatches]')
+    .querySelectorAll('[data-swatch]');
+
+  swatches.forEach((swatch) => {
+    swatch.hidden = false;
+  });
+
+  moreSwatches.remove();
+
+  return;
+}
+    const quickAddButton = event.target.closest('[data-quick-add]');
+
+    if (quickAddButton) {
+      event.preventDefault();
+      event.stopPropagation();
+
+      quickAdd(quickAddButton);
+    }
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Assignment product grid",
+  "tag": "section",
+  "class": "section-assignment-product-grid",
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Products"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to show",
+      "min": 1,
+      "max": 24,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "Assignment product grid"
+    }
+  ]
+}
+{% endschema %}
+<style>
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-icon svg {
+  width: 18px;
+  height: 18px;
+}
+</style>
