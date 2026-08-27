@@ -1,3 +1,4 @@
+
 <section
   id="AssignmentProductGrid-{{ section.id }}"
   class="assignment-product-grid"
@@ -56,13 +57,15 @@
     align-items: start;
     justify-content: center;
   }
-
+#AssignmentProductGrid-{{ section.id }},
+#AssignmentProductGrid-{{ section.id }} * {
+  font-family: Helvetica, Arial, sans-serif;
+}
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card {
     width: 214px;
     min-width: 0;
     color: #111;
-    font-family: inherit;
-  }
+font-family: Helvetica, Arial, sans-serif;  }
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__media-wrap {
     position: relative;
@@ -102,26 +105,35 @@
   ----------------------------- */
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatches {
-    position: absolute;
-    left: 10px;
-    bottom: 10px;
-    z-index: 4;
+   position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 6;
 
-    display: flex;
-    align-items: center;
-    gap: 4px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
 
-    max-width: calc(100% - 20px);
-    min-height: 32px;
-    padding: 4px 7px;
+  max-width: calc(100% - 20px);
+  min-height: 32px;
+  padding: 4px 7px;
 
-    overflow: hidden;
+  overflow: visible;
 
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.94);
-    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
   }
-
+#AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatches:has(.assignment-product-card__swatch--overflow:not([hidden])) {
+  max-width: calc(100% - 20px);
+  max-height: 120px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+#AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatches:has(.assignment-product-card__swatch--overflow:not([hidden])) {
+  padding-right: 48px;
+}
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch {
     position: relative;
 
