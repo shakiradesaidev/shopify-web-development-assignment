@@ -1,99 +1,207 @@
-# Dawn
+Shopify Web Development Assignment
 
-[![Build status](https://github.com/shopify/dawn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shopify/dawn/actions/workflows/ci.yml?query=branch%3Amain)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?color=informational)](/.github/CONTRIBUTING.md)
+Overview
 
-[Getting started](#getting-started) |
-[Staying up to date with Dawn changes](#staying-up-to-date-with-dawn-changes) |
-[Developer tools](#developer-tools) |
-[Contributing](#contributing) |
-[Code of conduct](#code-of-conduct) |
-[Theme Store submission](#theme-store-submission) |
-[License](#license)
+This repository contains the Shopify theme implementation for the supplied technical assignment. It is built on Dawn and uses native Shopify Online Store 2.0 sections, Liquid product data, scoped CSS, and JavaScript only for interactions that require client-side behaviour.
 
-Dawn represents a HTML-first, JavaScript-only-as-needed approach to theme development. It's Shopify's first source available theme with performance, flexibility, and [Online Store 2.0 features](https://www.shopify.com/partners/blog/shopify-online-store) built-in and acts as a reference for building Shopify themes.
+The assignment sections are intentionally isolated under the assignment-* naming convention so the implementation is easy to identify and review alongside the underlying Dawn theme.
 
-* **Web-native in its purest form:** Themes run on the [evergreen web](https://www.w3.org/2001/tag/doc/evergreen-web/). We leverage the latest web browsers to their fullest, while maintaining support for the older ones through progressive enhancement—not polyfills.
-* **Lean, fast, and reliable:** Functionality and design defaults to “no” until it meets this requirement. Code ships on quality. Themes must be built with purpose. They shouldn’t support each and every feature in Shopify.
-* **Server-rendered:** HTML must be rendered by Shopify servers using Liquid. Business logic and platform primitives such as translations and money formatting don’t belong on the client. Async and on-demand rendering of parts of the page is OK, but we do it sparingly as a progressive enhancement.
-* **Functional, not pixel-perfect:** The Web doesn’t require each page to be rendered pixel-perfect by each browser engine. Using semantic markup, progressive enhancement, and clever design, we ensure that themes remain functional regardless of the browser.
+Builds
 
-You can find a more detailed version of our theme code principles in the [contribution guide](https://github.com/Shopify/dawn/blob/main/.github/CONTRIBUTING.md#theme-code-principles).
+Test 1
 
-## Getting started
-We recommend using Dawn as a starting point for theme development. [Learn more on Shopify.dev](https://shopify.dev/themes/getting-started/create).
+Test 1 is composed from native Shopify sections:
 
-> If you're building a theme for the Shopify Theme Store, then you can use Dawn as a starting point. However, the theme that you submit needs to be [substantively different from Dawn](https://shopify.dev/themes/store/requirements#uniqueness) so that it provides added value for merchants. Learn about the [ways that you can use Dawn](https://shopify.dev/themes/tools/dawn#ways-to-use-dawn).
+sections/assignment-hero.liquid
 
-Please note that the main branch may include code for features not yet released. The "stable" version of Dawn is available in the theme store.
+sections/assignment-display-text.liquid
 
-## Staying up to date with Dawn changes
+sections/assignment-drop-teaser.liquid
 
-Say you're building a new theme off Dawn but you still want to be able to pull in the latest changes, you can add a remote `upstream` pointing to this Dawn repository.
+These sections are kept separate because they represent distinct visual/content responsibilities and can be configured and reordered independently in the Shopify theme editor.
 
-1. Navigate to your local theme folder.
-2. Verify the list of remotes and validate that you have both an `origin` and `upstream`:
-```sh
-git remote -v
-```
-3. If you don't see an `upstream`, you can add one that points to Shopify's Dawn repository:
-```sh
-git remote add upstream https://github.com/Shopify/dawn.git
-```
-4. Pull in the latest Dawn changes into your repository:
-```sh
-git fetch upstream
-git pull upstream main
-```
+Test 2 — Product Grid
 
-## Developer tools
+Test 2 is implemented through:
 
-There are a number of really useful tools that the Shopify Themes team uses during development. Dawn is already set up to work with these tools.
+sections/assignment-product-grid.liquid
 
-### Shopify CLI
+snippets/assignment-product-card.liquid
 
-[Shopify CLI](https://github.com/Shopify/shopify-cli) helps you build Shopify themes faster and is used to automate and enhance your local development workflow. It comes bundled with a suite of commands for developing Shopify themes—everything from working with themes on a Shopify store (e.g. creating, publishing, deleting themes) or launching a development server for local theme development.
+The section owns collection selection, product iteration, merchant-facing settings, grid layout and interaction orchestration. The product-card snippet owns the reusable product presentation and exposes the Shopify variant data needed by the client-side interactions.
 
-You can follow this [quick start guide for theme developers](https://shopify.dev/docs/themes/tools/cli) to get started.
+The implementation supports:
 
-### Theme Check
+Shopify product and variant images
 
-We recommend using [Theme Check](https://github.com/shopify/theme-check) as a way to validate and lint your Shopify themes.
+Colour swatches derived from the product colour option
 
-We've added Theme Check to Dawn's [list of VS Code extensions](/.vscode/extensions.json) so if you're using Visual Studio Code as your code editor of choice, you'll be prompted to install the [Theme Check VS Code](https://marketplace.visualstudio.com/items?itemName=Shopify.theme-check-vscode) extension upon opening VS Code after you've forked and cloned Dawn.
+Variant-specific image switching
 
-You can also run it from a terminal with the following Shopify CLI command:
+Variant-specific price and compare-at-price updates
 
-```bash
+Availability and sold-out states
+
+Clearance and Final Sale badges
+
+More-colour expansion for products with more than five colours
+
+Quick Add
+
+Cart drawer refresh without a page reload
+
+Cart count updates from the current Shopify cart
+
+Shopify data
+
+The product grid is driven by Shopify data rather than hardcoded catalogue markup.
+
+The implementation uses product, variant, media, tags, vendor and metafield data where available. Variant information needed by JavaScript is rendered by Liquid into data attributes and a JSON variant payload.
+
+Prices remain Liquid-formatted for the displayed value. After a cart mutation, the current cart is fetched from Shopify and cart.item_count is used as the source of truth for the cart count.
+
+Typography
+
+The supplied Figma exposes typography through design-token names rather than a directly identifiable underlying web font family in the inspected properties. I therefore did not represent an unverified font as the original Figma font.
+
+For this implementation, Helvetica, Arial, sans-serif is used as the practical web-available sans-serif substitute for the assignment UI. Serif display text uses the existing design treatment where appropriate.
+
+This is a documented substitution, not a claim that Helvetica is the original Figma font.
+
+Responsive behaviour
+
+The Figma reference is primarily desktop-oriented, so the implementation adds deliberate responsive behaviour rather than allowing the desktop layout to simply collapse.
+
+The assignment sections use responsive CSS with mobile adjustments at approximately 750px. The product grid also has intermediate behaviour for tablet-sized screens.
+
+On small screens:
+
+Product columns reduce to maintain usable card widths.
+
+Hero content and controls are resized and repositioned.
+
+Product swatches remain contained within the product media.
+
+Expanded colour sets are constrained so they do not create page-level horizontal overflow.
+
+Accessibility
+
+Interactive elements use semantic links and buttons with accessible labels.
+
+The implementation includes:
+
+Meaningful image alt text
+
+Keyboard-accessible swatches and Quick Add
+
+aria-pressed state for the selected colour
+
+Visible :focus-visible states
+
+Disabled sold-out controls
+
+Reduced-motion handling for loading animation
+
+Logical heading/content structure
+
+Cart behaviour
+
+Quick Add uses Shopify's Cart API.
+
+The flow is:
+
+Add the selected variant through /cart/add.js.
+
+Fetch the current cart through /cart.js.
+
+Update the cart bubble using Shopify's current cart.item_count.
+
+Refresh the server-rendered cart drawer.
+
+Open the existing Dawn cart drawer without a page reload.
+
+The cart is therefore not maintained as browser-only state.
+
+Theme editor
+
+The assignment sections use Shopify section schema and presets so they can be added, configured, reordered and removed from the theme editor.
+
+The assignment JavaScript is scoped to the relevant section and is designed to tolerate Shopify Theme Editor section lifecycle events rather than assuming a single full-page initialization.
+
+Code organisation
+
+sections/
+  assignment-hero.liquid
+  assignment-display-text.liquid
+  assignment-drop-teaser.liquid
+  assignment-product-grid.liquid
+
+snippets/
+  assignment-product-card.liquid
+
+docs/
+  ARCHITECTURE.md
+
+The assignment-specific files use an assignment- namespace. CSS selectors are scoped to their section IDs to reduce the chance of affecting unrelated Dawn components.
+
+Development
+
+Start local theme development with:
+
+shopify theme dev
+
+Run Theme Check with:
+
 shopify theme check
-```
 
-### Continuous Integration
+Push the completed assignment explicitly to the required Shopify theme with:
 
-Dawn uses [GitHub Actions](https://github.com/features/actions) to maintain the quality of the theme. [This is a starting point](https://github.com/Shopify/dawn/blob/main/.github/workflows/ci.yml) and what we suggest to use in order to ensure you're building better themes. Feel free to build off of it!
+shopify theme push --theme "themeId"
 
-#### Shopify/lighthouse-ci-action
+The explicit theme ID avoids accidentally pushing to the temporary development theme created by shopify theme dev.
 
-We love fast websites! Which is why we created [Shopify/lighthouse-ci-action](https://github.com/Shopify/lighthouse-ci-action). This runs a series of [Google Lighthouse](https://developers.google.com/web/tools/lighthouse) audits for the home, product and collections pages on a store to ensure code that gets added doesn't degrade storefront performance over time.
+Final QA
 
-#### Shopify/theme-check-action
+Before submission, verify the live preview in a private browser window:
 
-Dawn runs [Theme Check](#Theme-Check) on every commit via [Shopify/theme-check-action](https://github.com/Shopify/theme-check-action).
+Both tests are visible on the same page.
 
-## Contributing
+Product images are present.
 
-Want to make commerce better for everyone by contributing to Dawn? We'd love your help! Please read our [contributing guide](https://github.com/Shopify/dawn/blob/main/.github/CONTRIBUTING.md) to learn about our development process, how to propose bug fixes and improvements, and how to build for Dawn.
+Every colour swatch maps to the correct variant image.
 
-## Code of conduct
+Products with many colours do not overflow.
 
-All developers who wish to contribute through code or issues, please first read our [Code of Conduct](https://github.com/Shopify/dawn/blob/main/.github/CODE_OF_CONDUCT.md).
+Additional swatches revealed by the overflow control remain clickable.
 
-## Theme Store submission
+Quick Add adds the selected variant.
 
-The [Shopify Theme Store](https://themes.shopify.com/) is the place where Shopify merchants find the themes that they'll use to showcase and support their business. As a theme partner, you can create themes for the Shopify Theme Store and reach an international audience of an ever-growing number of entrepreneurs.
+Cart drawer updates without a page refresh.
 
-Ensure that you follow the list of [theme store requirements](https://shopify.dev/themes/store/requirements) if you're interested in becoming a [Shopify Theme Partner](https://themes.shopify.com/services/themes/guidelines) and building themes for the Shopify platform.
+Cart count updates immediately.
 
-## License
+Currency formatting remains correct after swatch changes.
 
-Copyright (c) 2021-present Shopify Inc. See [LICENSE](/LICENSE.md) for further details.
+Sold-out and mixed-availability states behave correctly.
+
+Mobile and tablet layouts remain usable.
+
+Browser console is clean.
+
+Submission
+
+The final submission includes:
+
+GitHub repository
+
+Live Shopify development-store preview
+
+Storefront password
+
+Direct URL to the assignment page
+
+This README
+
+The one-page architecture note in docs/ARCHITECTURE.md
+
+The live preview should remain available for the requested 14-day review period.
