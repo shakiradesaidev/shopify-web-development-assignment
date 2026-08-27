@@ -10,21 +10,22 @@
       </h2>
     {% endif %}
 
-{% if section.settings.collection != blank %}
-  <div class="assignment-product-grid__grid">
-    {% for product in section.settings.collection.products limit: section.settings.products_to_show %}
-      {% render 'assignment-product-card',
-        product: product,
-        section_id: section.id,
-        show_vendor: section.settings.show_vendor
-    %}
-    {% endfor %}
-  </div>
-{% else %}
-  <p class="assignment-product-grid__empty">
-    Select a collection in the theme editor.
-  </p>
-{% endif %}
+    {% if section.settings.collection != blank %}
+      <div class="assignment-product-grid__grid">
+        {% for product in section.settings.collection.products limit: section.settings.products_to_show %}
+          {% render 'assignment-product-card',
+            product: product,
+            section_id: section.id,
+            show_vendor: section.settings.show_vendor
+          %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="assignment-product-grid__empty">
+        Select a collection in the theme editor.
+      </p>
+    {% endif %}
+
   </div>
 </section>
 
@@ -53,7 +54,7 @@
     grid-template-columns: repeat(4, minmax(0, 214px));
     gap: 40px 24px;
     align-items: start;
-        justify-content: center;
+    justify-content: center;
   }
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card {
@@ -77,8 +78,7 @@
     height: 100%;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__image,
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__placeholder {
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__image {
     display: block;
     width: 100%;
     height: 100%;
@@ -87,6 +87,8 @@
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__placeholder {
     display: grid;
+    width: 100%;
+    height: 100%;
     place-items: center;
   }
 
@@ -95,7 +97,9 @@
     height: 70%;
   }
 
-  /* SWATCHES */
+  /* -----------------------------
+     SWATCHES
+  ----------------------------- */
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatches {
     position: absolute;
@@ -107,16 +111,21 @@
     align-items: center;
     gap: 4px;
 
+    max-width: calc(100% - 20px);
     min-height: 32px;
     padding: 4px 7px;
 
+    overflow: hidden;
+
     border-radius: 18px;
-    background: rgba(255, 255, 255, .94);
-    box-shadow: 0 1px 8px rgba(0, 0, 0, .08);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
   }
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch {
     position: relative;
+
+    flex: 0 0 22px;
 
     display: grid;
     width: 22px;
@@ -128,18 +137,24 @@
     border: 0;
     border-radius: 50%;
     background: transparent;
+
     cursor: pointer;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch[hidden] {
+    display: none;
   }
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot {
     display: block;
+
     width: 16px;
     height: 16px;
 
-    border: 1px solid rgba(0, 0, 0, .15);
+    border: 1px solid rgba(0, 0, 0, 0.15);
     border-radius: 50%;
 
-    background: var(--swatch-color, #ccc);
+    background: #ccc;
   }
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch.is-active {
@@ -148,55 +163,101 @@
   }
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch--more {
+    flex: 0 0 auto;
+
+    width: auto;
+    min-width: 22px;
+    padding: 2px 3px;
+
     color: #111;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+
+    white-space: nowrap;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch--more.is-expanded {
+    font-size: 0;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch--more.is-expanded::after {
+    content: '−';
     font-size: 15px;
     line-height: 1;
   }
 
-  /* Common colour names */
+  /* -----------------------------
+     FOCUS
+  ----------------------------- */
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="black"] {
-    background: #111 !important;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch:focus-visible,
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add:focus-visible,
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__title:focus-visible,
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__media-link:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 3px;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="white"] {
-    background: #fff !important;
+  /* -----------------------------
+     COLOUR FALLBACKS
+  ----------------------------- */
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Black"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="black"] {
+    background-color: #111 !important;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="red"] {
-    background: #a33 !important;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="White"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="white"] {
+    background-color: #fff !important;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="blue"] {
-    background: #6d94ac !important;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Red"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="red"] {
+    background-color: #a33 !important;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="green"] {
-    background: #62735c !important;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Blue"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="blue"] {
+    background-color: #6d94ac !important;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="pink"] {
-    background: #d59bb2 !important;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Green"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="green"] {
+    background-color: #62735c !important;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="purple"] {
-    background: #967a9f !important;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Pink"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="pink"] {
+    background-color: #d59bb2 !important;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="brown"] {
-    background: #765747 !important;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Purple"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="purple"] {
+    background-color: #967a9f !important;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="beige"] {
-    background: #d7c4a8 !important;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Brown"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="brown"] {
+    background-color: #765747 !important;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="grey"],
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[style*="gray"] {
-    background: #999 !important;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Beige"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="beige"] {
+    background-color: #d7c4a8 !important;
   }
 
-  /* QUICK ADD */
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Grey"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="grey"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="Gray"],
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatch-dot[data-color-name*="gray"] {
+    background-color: #999 !important;
+  }
+
+  /* -----------------------------
+     QUICK ADD
+  ----------------------------- */
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add {
     position: absolute;
@@ -205,6 +266,7 @@
     z-index: 5;
 
     display: grid;
+
     width: 38px;
     height: 38px;
     padding: 0;
@@ -213,45 +275,70 @@
 
     border: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, .94);
+
+    background: rgba(255, 255, 255, 0.94);
     color: #111;
 
     cursor: pointer;
-    box-shadow: 0 1px 8px rgba(0, 0, 0, .08);
+
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add:hover {
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add:hover:not(:disabled) {
     background: #111;
     color: #fff;
   }
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add:disabled {
-    opacity: .5;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add.is-added {
+    background: #111;
+    color: #fff;
+  }
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add.is-error {
+    background: #b42318;
+    color: #fff;
+  }
+
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-icon {
-    font-size: 24px;
-    font-weight: 300;
-    line-height: 1;
+    display: grid;
+    width: 18px;
+    height: 18px;
+    place-items: center;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-spinner {
-    width: 16px;
-    height: 16px;
-    border: 2px solid rgba(0, 0, 0, .2);
-    border-top-color: currentColor;
-    border-radius: 50%;
-    animation: assignment-card-spin .7s linear infinite;
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-icon svg {
+    width: 18px;
+    height: 18px;
   }
 
-  @keyframes assignment-card-spin {
+ #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-spinner {
+  display: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(0, 0, 0, .2);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: assignment-card-spin .7s linear infinite;
+}
+
+#AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-spinner:not([hidden]) {
+  display: block;
+}
+
+  @keyframes assignment-product-grid-spin {
     to {
       transform: rotate(360deg);
     }
   }
 
-  /* BADGES */
+  /* -----------------------------
+     BADGES
+  ----------------------------- */
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__badge {
     position: absolute;
@@ -266,6 +353,7 @@
 
     font-size: 10px;
     line-height: 1;
+
     text-transform: uppercase;
   }
 
@@ -285,10 +373,14 @@
     color: #111;
 
     font-size: 10px;
+    line-height: 1;
+
     text-transform: uppercase;
   }
 
-  /* TEXT */
+  /* -----------------------------
+     CONTENT
+  ----------------------------- */
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__content {
     padding-top: 10px;
@@ -304,9 +396,11 @@
 
   #AssignmentProductGrid-{{ section.id }} .assignment-product-card__title {
     display: -webkit-box;
+
     overflow: hidden;
 
     color: #111;
+
     font-size: 14px;
     font-weight: 500;
     line-height: 1.2;
@@ -323,6 +417,7 @@
     overflow: hidden;
 
     color: #666;
+
     font-size: 14px;
     line-height: 1.2;
 
@@ -346,19 +441,36 @@
     text-decoration: line-through;
   }
 
-  #AssignmentProductGrid-{{ section.id }} .assignment-product-card__empty {
+  /* -----------------------------
+     EMPTY STATE
+  ----------------------------- */
+
+  #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__empty {
     margin: 0;
   }
 
+  /* -----------------------------
+     TABLET
+  ----------------------------- */
+
   @media screen and (max-width: 989px) {
     #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__grid {
-      grid-template-columns: repeat(3, 214px);
+      grid-template-columns: repeat(3, minmax(0, 214px));
     }
   }
+
+  /* -----------------------------
+     MOBILE
+  ----------------------------- */
 
   @media screen and (max-width: 749px) {
     #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__inner {
       padding: 40px 20px;
+    }
+
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__heading {
+      margin-bottom: 24px;
+      font-size: 28px;
     }
 
     #AssignmentProductGrid-{{ section.id }} .assignment-product-grid__grid {
@@ -366,14 +478,38 @@
       gap: 30px 12px;
     }
 
-    #AssignmentProductGrid-{{ section.id }} .assignment-product-card,
-    #AssignmentProductGrid-{{ section.id }} .assignment-product-card__media-wrap {
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-card {
       width: 100%;
     }
 
     #AssignmentProductGrid-{{ section.id }} .assignment-product-card__media-wrap {
+      width: 100%;
       height: auto;
       aspect-ratio: 214 / 278;
+    }
+
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-card__swatches {
+      left: 7px;
+      bottom: 7px;
+      max-width: calc(100% - 14px);
+    }
+
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add {
+      right: 7px;
+      bottom: 7px;
+
+      width: 34px;
+      height: 34px;
+    }
+  }
+
+  /* -----------------------------
+     REDUCED MOTION
+  ----------------------------- */
+
+  @media (prefers-reduced-motion: reduce) {
+    #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-spinner {
+      animation: none;
     }
   }
 </style>
@@ -384,11 +520,11 @@
     'AssignmentProductGrid-{{ section.id }}'
   );
 
-  if (!section || section.dataset.initialized === 'true') return;
+  if (!section || section.dataset.initialized === 'true') {
+    return;
+  }
 
   section.dataset.initialized = 'true';
-
-  const moneyFormat = {{ shop.money_format | json }};
 
   function updateCard(card, swatch) {
     const image = card.querySelector('[data-product-image]');
@@ -396,219 +532,720 @@
     const quickAdd = card.querySelector('[data-quick-add]');
     const currentPrice = card.querySelector('[data-current-price]');
     const comparePrice = card.querySelector('[data-compare-price]');
+    const soldOut = card.querySelector('[data-sold-out]');
 
     const variantId = swatch.dataset.variantId;
     const variantUrl = swatch.dataset.variantUrl;
     const variantImage = swatch.dataset.variantImage;
-    const available = swatch.dataset.variantAvailable === 'true';
-    const price = swatch.dataset.variantPrice;
-    const compare = Number(swatch.dataset.variantCompare || 0);
+    const available =
+      swatch.dataset.variantAvailable === 'true';
 
-    if (image && variantImage) {
+    const price =
+      swatch.dataset.variantPrice || '';
+
+    const priceRaw =
+      Number(
+        swatch.dataset.variantPriceRaw || 0
+      );
+
+    const compare =
+      Number(
+        swatch.dataset.variantCompare || 0
+      );
+
+    const compareFormatted =
+      swatch.dataset.variantCompareFormatted || '';
+
+    /*
+     * Variant image
+     */
+    if (
+      image &&
+      image.tagName === 'IMG' &&
+      variantImage
+    ) {
       image.src = variantImage;
       image.removeAttribute('srcset');
     }
 
+    /*
+     * Variant URL
+     */
     links.forEach((link) => {
-      link.href = variantUrl || card.dataset.productUrl;
+      link.href =
+        variantUrl ||
+        card.dataset.productUrl;
     });
 
+    /*
+     * Quick add selected variant
+     */
     if (quickAdd) {
-      quickAdd.dataset.variantId = variantId;
-      quickAdd.disabled = !available;
+      quickAdd.dataset.variantId =
+        variantId;
+
+      quickAdd.disabled =
+        !available;
+
       quickAdd.setAttribute(
         'aria-label',
         available
-          ? `Add product to cart`
-          : `Product is sold out`
+          ? 'Add selected variant to cart'
+          : 'Selected variant is sold out'
       );
     }
 
+    /*
+     * Price
+     */
     if (currentPrice) {
-      currentPrice.textContent = price;
+      currentPrice.textContent =
+        price;
     }
 
+    /*
+     * Compare-at price
+     */
     if (comparePrice) {
-      if (compare > Number(swatch.dataset.variantPriceRaw || 0)) {
-        comparePrice.textContent = formatMoney(compare);
-        comparePrice.hidden = false;
+      if (
+        compare > priceRaw &&
+        compareFormatted
+      ) {
+        comparePrice.textContent =
+          compareFormatted;
+
+        comparePrice.hidden =
+          false;
       } else {
-        comparePrice.textContent = '';
-        comparePrice.hidden = true;
+        comparePrice.textContent =
+          '';
+
+        comparePrice.hidden =
+          true;
       }
     }
 
-    card.querySelectorAll('[data-swatch]').forEach((item) => {
-      const active = item === swatch;
-      item.classList.toggle('is-active', active);
-      item.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
+    /*
+     * Active swatch
+     */
+    card
+      .querySelectorAll('[data-swatch]')
+      .forEach((item) => {
+        const active =
+          item === swatch;
 
-    const soldOut = card.querySelector('.assignment-product-card__sold-out');
+        item.classList.toggle(
+          'is-active',
+          active
+        );
 
+        item.setAttribute(
+          'aria-pressed',
+          active
+            ? 'true'
+            : 'false'
+        );
+      });
+
+    /*
+     * Sold out
+     */
     if (soldOut) {
-      soldOut.hidden = available;
-    } else if (!available) {
-      const label = document.createElement('span');
-      label.className = 'assignment-product-card__sold-out';
-      label.textContent = 'Sold out';
-      card.querySelector('.assignment-product-card__media-wrap').appendChild(label);
+      soldOut.hidden =
+        available;
     }
   }
 
-  function formatMoney(cents) {
-    if (window.Shopify && typeof Shopify.formatMoney === 'function') {
-      return Shopify.formatMoney(cents, moneyFormat);
-    }
-
-    return (cents / 100).toFixed(2);
-  }
-
-  async function quickAdd(button) {
-    if (button.dataset.loading === 'true') return;
-
-    const variantId = button.dataset.variantId;
-
-    if (!variantId || button.disabled) return;
-
-    button.dataset.loading = 'true';
-    button.disabled = true;
-
-    const icon = button.querySelector('.assignment-product-card__quick-add-icon');
-    const spinner = button.querySelector('.assignment-product-card__quick-add-spinner');
-
-    if (icon) icon.hidden = true;
-    if (spinner) spinner.hidden = false;
-
-    try {
-      const response = await fetch(
-        `${window.Shopify.routes.root}cart/add.js`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            items: [
-              {
-                id: Number(variantId),
-                quantity: 1
-              }
-            ],
-            sections: ['cart-drawer', 'cart-icon-bubble'],
-            sections_url: window.location.pathname
-          })
-        }
+  function toggleMoreSwatches(button) {
+    const card =
+      button.closest(
+        '[data-product-card]'
       );
 
-      const data = await response.json();
+    if (!card) {
+      return;
+    }
 
-      if (!response.ok) {
-        throw new Error(data.description || 'Unable to add item.');
+    const overflowSwatches =
+      card.querySelectorAll(
+        '[data-swatch].assignment-product-card__swatch--overflow'
+      );
+
+    const expanded =
+      button.getAttribute(
+        'aria-expanded'
+      ) === 'true';
+
+    const nextExpanded =
+      !expanded;
+
+    overflowSwatches.forEach(
+      (swatch) => {
+        swatch.hidden =
+          !nextExpanded;
       }
+    );
 
-      updateCart(data);
+    button.setAttribute(
+      'aria-expanded',
+      nextExpanded
+        ? 'true'
+        : 'false'
+    );
 
-      button.classList.add('is-added');
+    button.classList.toggle(
+      'is-expanded',
+      nextExpanded
+    );
 
-      window.setTimeout(() => {
-        button.classList.remove('is-added');
-      }, 700);
-
-    } catch (error) {
-      console.error('Quick add failed:', error);
-
-      button.classList.add('is-error');
-
-      window.setTimeout(() => {
-        button.classList.remove('is-error');
-      }, 1200);
-
-      alert(error.message || 'Unable to add this item. Please try again.');
-
-    } finally {
-      button.dataset.loading = 'false';
-      button.disabled = false;
-
-      if (icon) icon.hidden = false;
-      if (spinner) spinner.hidden = true;
-    }
-  }
-
-  function updateCart(data) {
-    const cartDrawer = document.querySelector('cart-drawer');
-
-    if (
-      cartDrawer &&
-      typeof cartDrawer.renderContents === 'function'
-    ) {
-      cartDrawer.renderContents(data);
-    }
-
-    if (data.sections) {
-      const cartIconSection = data.sections['cart-icon-bubble'];
-
-      if (cartIconSection) {
-        const temp = document.createElement('div');
-        temp.innerHTML = cartIconSection;
-
-        const newBubble = temp.querySelector('#cart-icon-bubble');
-        const oldBubble = document.querySelector('#cart-icon-bubble');
-
-        if (newBubble && oldBubble) {
-          oldBubble.replaceWith(newBubble);
-        }
-      }
-    }
-
-    document.dispatchEvent(
-      new CustomEvent('cart:updated', {
-        detail: data
-      })
+    button.setAttribute(
+      'aria-label',
+      nextExpanded
+        ? 'Hide additional colors'
+        : `Show ${overflowSwatches.length} more colors`
     );
   }
 
-  section.addEventListener('click', (event) => {
-    const swatch = event.target.closest('[data-swatch]');
+ async function quickAdd(button) {
+  if (button.dataset.loading === 'true') {
+    return;
+  }
 
-    if (swatch) {
-      event.preventDefault();
+  const variantId = button.dataset.variantId;
 
-      const card = swatch.closest('[data-product-card]');
+  if (!variantId || button.disabled) {
+    return;
+  }
 
-      if (card) {
-        updateCard(card, swatch);
+  button.dataset.loading = 'true';
+  button.disabled = true;
+
+  const icon = button.querySelector(
+    '.assignment-product-card__quick-add-icon'
+  );
+
+  const spinner = button.querySelector(
+    '.assignment-product-card__quick-add-spinner'
+  );
+
+  if (icon) {
+    icon.hidden = true;
+  }
+
+  if (spinner) {
+    spinner.hidden = false;
+  }
+
+  try {
+    /*
+     * STEP 1
+     * Add the selected variant.
+     */
+    const addResponse = await fetch(
+      `${window.Shopify.routes.root}cart/add.js`,
+      {
+        method: 'POST',
+
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+
+        body: JSON.stringify({
+          items: [
+            {
+              id: Number(variantId),
+              quantity: 1
+            }
+          ]
+        })
+      }
+    );
+
+    const addData = await addResponse.json();
+
+    if (!addResponse.ok) {
+      throw new Error(
+        addData.description ||
+        addData.message ||
+        'Unable to add item to cart.'
+      );
+    }
+
+    /*
+     * STEP 2
+     * Get the REAL cart state from Shopify.
+     *
+     * This is the source of truth for the count.
+     */
+    const cartResponse = await fetch(
+      `${window.Shopify.routes.root}cart.js`,
+      {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json'
+        },
+        cache: 'no-store'
+      }
+    );
+
+    if (!cartResponse.ok) {
+      throw new Error(
+        'Unable to refresh cart.'
+      );
+    }
+
+    const cart = await cartResponse.json();
+
+    /*
+     * STEP 3
+     * Update the header cart bubble immediately.
+     *
+     * We are NOT depending on Dawn's section
+     * renderer for the count anymore.
+     */
+    updateCartBubbleCount(
+      cart.item_count
+    );
+
+    /*
+     * STEP 4
+     * Refresh the cart drawer from Shopify.
+     */
+    await refreshCartDrawer();
+
+    button.classList.remove(
+      'is-error'
+    );
+
+    button.classList.add(
+      'is-added'
+    );
+
+    window.setTimeout(() => {
+      button.classList.remove(
+        'is-added'
+      );
+    }, 700);
+
+    /*
+     * Tell the rest of the theme.
+     */
+    document.dispatchEvent(
+      new CustomEvent(
+        'cart:updated',
+        {
+          bubbles: true,
+          detail: {
+            cart: cart,
+            item: addData
+          }
+        }
+      )
+    );
+
+  } catch (error) {
+    console.error(
+      'Assignment quick add failed:',
+      error
+    );
+
+    button.classList.remove(
+      'is-added'
+    );
+
+    button.classList.add(
+      'is-error'
+    );
+
+    window.setTimeout(() => {
+      button.classList.remove(
+        'is-error'
+      );
+    }, 1200);
+
+  } finally {
+    /*
+     * THIS MUST ALWAYS RUN.
+     *
+     * The quick-add button can never remain
+     * permanently stuck in loading state.
+     */
+    button.dataset.loading =
+      'false';
+
+    const card =
+      button.closest(
+        '[data-product-card]'
+      );
+
+    const activeSwatch =
+      card
+        ? card.querySelector(
+            '[data-swatch].is-active'
+          )
+        : null;
+
+    if (activeSwatch) {
+      button.disabled =
+        activeSwatch.dataset
+          .variantAvailable !==
+        'true';
+    } else {
+      button.disabled =
+        false;
+    }
+
+    if (icon) {
+      icon.hidden = false;
+    }
+
+    if (spinner) {
+      spinner.hidden = true;
+    }
+  }
+}
+
+
+/*
+ * ------------------------------------------
+ * UPDATE HEADER CART COUNT
+ * ------------------------------------------
+ */
+
+function updateCartBubbleCount(
+  itemCount
+) {
+  const cartBubble =
+    document.querySelector(
+      '#cart-icon-bubble'
+    );
+
+  if (!cartBubble) {
+    return;
+  }
+
+  let countBubble =
+    cartBubble.querySelector(
+      '.cart-count-bubble'
+    );
+
+  /*
+   * Cart is empty.
+   */
+  if (itemCount <= 0) {
+    if (countBubble) {
+      countBubble.remove();
+    }
+
+    return;
+  }
+
+  /*
+   * Create the count bubble if it
+   * didn't exist before.
+   */
+  if (!countBubble) {
+    countBubble =
+      document.createElement(
+        'div'
+      );
+
+    countBubble.className =
+      'cart-count-bubble';
+
+    cartBubble.appendChild(
+      countBubble
+    );
+  }
+
+  /*
+   * Clear old count.
+   */
+  countBubble.innerHTML = '';
+
+  /*
+   * Visible count.
+   */
+  if (itemCount < 100) {
+    const visibleCount =
+      document.createElement(
+        'span'
+      );
+
+    visibleCount.setAttribute(
+      'aria-hidden',
+      'true'
+    );
+
+    visibleCount.textContent =
+      itemCount;
+
+    countBubble.appendChild(
+      visibleCount
+    );
+  }
+
+  /*
+   * Screen-reader count.
+   */
+  const hiddenCount =
+    document.createElement(
+      'span'
+    );
+
+  hiddenCount.className =
+    'visually-hidden';
+
+  hiddenCount.textContent =
+    `${itemCount} ${
+      itemCount === 1
+        ? 'item'
+        : 'items'
+    }`;
+
+  countBubble.appendChild(
+    hiddenCount
+  );
+}
+
+
+/*
+ * ------------------------------------------
+ * REFRESH CART DRAWER
+ * ------------------------------------------
+ */
+
+async function refreshCartDrawer() {
+  const cartDrawer =
+    document.querySelector(
+      'cart-drawer'
+    );
+
+  if (!cartDrawer) {
+    return;
+  }
+
+  /*
+   * Request the freshly rendered cart drawer
+   * from Shopify AFTER the cart mutation.
+   */
+  const response =
+    await fetch(
+      `${window.Shopify.routes.root}?sections=cart-drawer`,
+      {
+        method: 'GET',
+
+        headers: {
+          'Accept':
+            'application/json'
+        },
+
+        cache: 'no-store'
+      }
+    );
+
+  if (!response.ok) {
+    throw new Error(
+      'Unable to refresh cart drawer.'
+    );
+  }
+
+  const sections =
+    await response.json();
+
+  const drawerHTML =
+    sections['cart-drawer'];
+
+  if (!drawerHTML) {
+    return;
+  }
+
+  /*
+   * Parse the Shopify section.
+   */
+  const parser =
+    new DOMParser();
+
+  const documentHTML =
+    parser.parseFromString(
+      drawerHTML,
+      'text/html'
+    );
+
+  const newDrawer =
+    documentHTML.querySelector(
+      '#CartDrawer'
+    );
+
+  const currentDrawer =
+    document.querySelector(
+      '#CartDrawer'
+    );
+
+  /*
+   * Replace only the drawer's contents.
+   *
+   * Do NOT replace <cart-drawer> itself.
+   * Its JavaScript instance must remain alive.
+   */
+  if (
+    newDrawer &&
+    currentDrawer
+  ) {
+    currentDrawer.innerHTML =
+      newDrawer.innerHTML;
+  }
+
+  /*
+   * Make sure the drawer is no longer
+   * in its empty state.
+   */
+  cartDrawer.classList.remove(
+    'is-empty'
+  );
+
+  const drawerInner =
+    cartDrawer.querySelector(
+      '.drawer__inner'
+    );
+
+  if (drawerInner) {
+    drawerInner.classList.remove(
+      'is-empty'
+    );
+  }
+
+  /*
+   * Reconnect the overlay click handler.
+   */
+  const overlay =
+    cartDrawer.querySelector(
+      '#CartDrawer-Overlay'
+    );
+
+  if (overlay) {
+    overlay.addEventListener(
+      'click',
+      () => cartDrawer.close()
+    );
+  }
+
+  /*
+   * Open the refreshed drawer.
+   */
+  if (
+    typeof cartDrawer.open ===
+    'function'
+  ) {
+    cartDrawer.open();
+  }
+}
+
+  section.addEventListener(
+    'click',
+    (event) => {
+      /*
+       * +N colours
+       */
+      const moreButton =
+        event.target.closest(
+          '[data-more-swatches]'
+        );
+
+      if (
+        moreButton &&
+        section.contains(
+          moreButton
+        )
+      ) {
+        event.preventDefault();
+
+        toggleMoreSwatches(
+          moreButton
+        );
+
+        return;
       }
 
-      return;
+      /*
+       * Swatch
+       */
+      const swatch =
+        event.target.closest(
+          '[data-swatch]'
+        );
+
+      if (
+        swatch &&
+        section.contains(
+          swatch
+        )
+      ) {
+        event.preventDefault();
+
+        const card =
+          swatch.closest(
+            '[data-product-card]'
+          );
+
+        if (card) {
+          updateCard(
+            card,
+            swatch
+          );
+        }
+
+        return;
+      }
+
+      /*
+       * Quick add
+       */
+      const quickAddButton =
+        event.target.closest(
+          '[data-quick-add]'
+        );
+
+      if (
+        quickAddButton &&
+        section.contains(
+          quickAddButton
+        )
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        quickAdd(
+          quickAddButton
+        );
+      }
     }
-const moreSwatches = event.target.closest('[data-more-swatches]');
+  );
 
-if (moreSwatches) {
-  event.preventDefault();
+  /*
+   * Shopify Theme Editor.
+   */
+  document.addEventListener(
+    'shopify:section:load',
+    (event) => {
+      if (
+        event.detail &&
+        event.detail.sectionId ===
+          '{{ section.id }}'
+      ) {
+        const newSection =
+          document.getElementById(
+            'AssignmentProductGrid-{{ section.id }}'
+          );
 
-  const swatches = moreSwatches
-    .closest('[data-swatches]')
-    .querySelectorAll('[data-swatch]');
-
-  swatches.forEach((swatch) => {
-    swatch.hidden = false;
-  });
-
-  moreSwatches.remove();
-
-  return;
-}
-    const quickAddButton = event.target.closest('[data-quick-add]');
-
-    if (quickAddButton) {
-      event.preventDefault();
-      event.stopPropagation();
-
-      quickAdd(quickAddButton);
+        if (newSection) {
+          newSection.dataset.initialized =
+            'false';
+        }
+      }
     }
-  });
+  );
 })();
 </script>
 
@@ -636,7 +1273,7 @@ if (moreSwatches) {
       "min": 1,
       "max": 24,
       "step": 1,
-      "default": 1
+      "default": 4
     },
     {
       "type": "checkbox",
@@ -652,9 +1289,3 @@ if (moreSwatches) {
   ]
 }
 {% endschema %}
-<style>
-    #AssignmentProductGrid-{{ section.id }} .assignment-product-card__quick-add-icon svg {
-  width: 18px;
-  height: 18px;
-}
-</style>

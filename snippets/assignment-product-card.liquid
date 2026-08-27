@@ -2,25 +2,38 @@
   assign color_option_index = -1
 
   for option in product.options
-    assign option_name = option | downcase
-    if option_name contains 'color' or option_name contains 'colour'
+    assign option_downcase = option | downcase
+
+    if option_downcase contains 'color' or option_downcase contains 'colour'
       assign color_option_index = forloop.index0
       break
     endif
   endfor
 
   assign first_variant = product.selected_or_first_available_variant
+  assign initial_media = first_variant.featured_media
+
+  if initial_media == blank
+    assign initial_media = product.featured_media
+  endif
 
   assign has_clearance = false
   assign has_final_sale = false
 
-  if product.tags contains 'Clearance' or product.tags contains 'clearance'
-    assign has_clearance = true
-  endif
+  for tag in product.tags
+    assign tag_downcase = tag | downcase | strip
 
-  if product.tags contains 'Final Sale' or product.tags contains 'final-sale' or product.tags contains 'final sale'
-    assign has_final_sale = true
-  endif
+    if tag_downcase == 'clearance'
+      assign has_clearance = true
+    endif
+
+    if tag_downcase == 'final sale' or tag_downcase == 'final-sale'
+      assign has_final_sale = true
+    endif
+  endfor
+
+  assign color_count = 0
+  assign color_values = '|'
 %}
 
 <article
@@ -28,6 +41,7 @@
   data-product-card
   data-product-id="{{ product.id }}"
   data-product-url="{{ product.url }}"
+  data-section-id="{{ section_id }}"
 >
   <div class="assignment-product-card__media-wrap">
 
@@ -37,24 +51,29 @@
       href="{{ first_variant.url | default: product.url }}"
       aria-label="{{ product.title | escape }}"
     >
-      {% if product.featured_media %}
+      {% if initial_media != blank %}
         <img
           class="assignment-product-card__image"
           data-product-image
-          src="{{ product.featured_media | image_url: width: 700 }}"
+          src="{{ initial_media | image_url: width: 700 }}"
           srcset="
-            {{ product.featured_media | image_url: width: 350 }} 350w,
-            {{ product.featured_media | image_url: width: 500 }} 500w,
-            {{ product.featured_media | image_url: width: 700 }} 700w
+            {{ initial_media | image_url: width: 350 }} 350w,
+            {{ initial_media | image_url: width: 500 }} 500w,
+            {{ initial_media | image_url: width: 700 }} 700w
           "
-          sizes="214px"
-          width="{{ product.featured_media.width }}"
-          height="{{ product.featured_media.height }}"
-          alt="{{ product.featured_media.alt | default: product.title | escape }}"
+          sizes="(min-width: 990px) 214px, 50vw"
+          width="{{ initial_media.width }}"
+          height="{{ initial_media.height }}"
+          alt="{{ initial_media.alt | default: product.title | escape }}"
           loading="lazy"
         >
       {% else %}
-        <div class="assignment-product-card__placeholder">
+        <div
+          class="assignment-product-card__placeholder"
+          data-product-image
+          role="img"
+          aria-label="{{ product.title | escape }}"
+        >
           {{ 'product-apparel-2' | placeholder_svg_tag }}
         </div>
       {% endif %}
@@ -73,9 +92,6 @@
     {% endif %}
 
     {% if color_option_index >= 0 %}
-      {% assign color_values = '' %}
-      {% assign color_count = 0 %}
-
       <div
         class="assignment-product-card__swatches"
         data-swatches
@@ -84,35 +100,42 @@
       >
         {% for variant in product.variants %}
           {% assign color_value = variant.options[color_option_index] %}
-          {% assign color_key = '|' | append: color_value | append: '|' %}
+          {% assign color_key = color_value | downcase | strip %}
+          {% assign color_token = '|' | append: color_key | append: '|' %}
 
-          {% unless color_values contains color_key %}
-            {% assign color_values = color_values | append: color_key %}
+          {% unless color_values contains color_token %}
+            {% assign color_values = color_values | append: color_key | append: '|' %}
             {% assign color_count = color_count | plus: 1 %}
+
+            {% assign variant_image_url = '' %}
+
+            {% if variant.featured_media != blank %}
+              {% assign variant_image_url = variant.featured_media | image_url: width: 700 %}
+            {% endif %}
+
+            {% assign swatch_color = color_value | downcase | strip %}
 
             <button
               type="button"
-              class="
-                assignment-product-card__swatch
-                {% if variant.id == first_variant.id %}is-active{% endif %}
-                {% if color_count > 5 %}assignment-product-card__swatch--extra{% endif %}
-              "
+              class="assignment-product-card__swatch{% if color_count > 5 %} assignment-product-card__swatch--overflow{% endif %}{% if variant.id == first_variant.id %} is-active{% endif %}"
               data-swatch
-              {% if color_count > 5 %}hidden{% endif %}
               data-variant-id="{{ variant.id }}"
               data-variant-url="{{ variant.url }}"
               data-variant-available="{{ variant.available }}"
-              data-variant-price="{{ variant.price | money }}"
+              data-variant-price="{{ variant.price | money | escape }}"
               data-variant-price-raw="{{ variant.price }}"
               data-variant-compare="{{ variant.compare_at_price | default: 0 }}"
-              data-variant-image="{% if variant.featured_media %}{{ variant.featured_media | image_url: width: 700 }}{% endif %}"
+              data-variant-compare-formatted="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | escape }}{% endif %}"
+              data-variant-image="{{ variant_image_url }}"
               data-color="{{ color_value | escape }}"
               aria-label="{{ color_value | escape }}"
               aria-pressed="{% if variant.id == first_variant.id %}true{% else %}false{% endif %}"
+              {% if color_count > 5 %}hidden{% endif %}
             >
               <span
                 class="assignment-product-card__swatch-dot"
-                style="--swatch-color: {{ color_value | downcase | escape }};"
+                data-color-name="{{ color_value | escape }}"
+                style="background-color: {{ swatch_color | escape }};"
               ></span>
             </button>
           {% endunless %}
@@ -123,6 +146,7 @@
             type="button"
             class="assignment-product-card__swatch assignment-product-card__swatch--more"
             data-more-swatches
+            aria-expanded="false"
             aria-label="Show {{ color_count | minus: 5 }} more colors"
           >
             +{{ color_count | minus: 5 }}
@@ -139,39 +163,29 @@
       {% unless first_variant.available %}disabled{% endunless %}
       aria-label="{% if first_variant.available %}Add {{ product.title | escape }} to cart{% else %}{{ product.title | escape }} is sold out{% endif %}"
     >
-      <span class="assignment-product-card__quick-add-icon" aria-hidden="true">
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-hidden="true"
-  >
-    <path
-      d="M6.5 8.5H17.5L18.5 20H5.5L6.5 8.5Z"
-      stroke="currentColor"
-      stroke-width="1.4"
-      stroke-linejoin="round"
-    />
-    <path
-      d="M9 9V6.5C9 4.84 10.34 3.5 12 3.5C13.66 3.5 15 4.84 15 6.5V9"
-      stroke="currentColor"
-      stroke-width="1.4"
-      stroke-linecap="round"
-    />
-  </svg>
-</span>
+      <span
+        class="assignment-product-card__quick-add-icon"
+        aria-hidden="true"
+      >
+        {{ 'icon-cart.svg' | inline_asset_content }}
+      </span>
 
       <span
         class="assignment-product-card__quick-add-spinner"
         hidden
-      ></span>
+        aria-hidden="true"
+      >
+        <span></span>
+      </span>
     </button>
 
-    {% unless first_variant.available %}
-      <span class="assignment-product-card__sold-out">
-        Sold out
-      </span>
-    {% endunless %}
+    <span
+      class="assignment-product-card__sold-out"
+      data-sold-out
+      {% if first_variant.available %}hidden{% endif %}
+    >
+      Sold out
+    </span>
   </div>
 
   <div class="assignment-product-card__content">
@@ -218,4 +232,22 @@
       </span>
     </div>
   </div>
+
+  <script type="application/json" data-variants>
+    [
+      {% for variant in product.variants %}
+        {
+          "id": {{ variant.id | json }},
+          "available": {{ variant.available | json }},
+          "url": {{ variant.url | json }},
+          "price": {{ variant.price | json }},
+          "priceFormatted": {{ variant.price | money | json }},
+          "compareAt": {{ variant.compare_at_price | default: 0 | json }},
+          "compareAtFormatted": {% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money | json }}{% else %}""{% endif %},
+          "image": {% if variant.featured_media != blank %}{{ variant.featured_media | image_url: width: 700 | json }}{% else %}""{% endif %},
+          "options": {{ variant.options | json }}
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  </script>
 </article>
